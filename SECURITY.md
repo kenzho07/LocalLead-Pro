@@ -6,6 +6,32 @@ Please open an [issue](https://github.com/kenzho07/LocalLead-Pro/issues) and des
 
 ## Fixed issues
 
+### v1.0.2 — 2026-12-03
+
+A second automated review of the v1.0.1 fix found ways around the private-network guard. Both are medium.
+
+**1. Redirect guard missed some names**
+
+- *What happened:* the browser-level rule for single-label names (`http://router/`) didn't match the same name with a trailing dot (`http://router./`). A public site could redirect there, and the code-level check never sees redirect hops. Router names such as `fritz.box` weren't covered either.
+- *Fix:* the rule now allows an optional trailing dot and port, and `.box` was added to the local suffixes in both guards.
+- *Why not `redirect: 'manual'`:* in a Chrome extension service worker a manual redirect comes back as an opaque response with no `Location` header. Each hop can't be inspected that way, so the browser-level rules stay the guard for hops.
+
+**2. Names that point at a private IP**
+
+- *What happened:* the guard only read the URL text. Services such as `10.0.0.1.nip.io` or `192-168-1-1.sslip.io` look public but answer with whatever IP is written in the name.
+- *Fix:* both guards now reject known wildcard-DNS services (`nip.io`, `sslip.io`, `xip.io`, `localtest.me`, `lvh.me`, `vcap.me`, `traefik.me`, `localhost.direct`) and hostnames with a private IPv4 address written inside, such as `10-0-0-1.example.com`.
+- *Not done, on purpose:* resolving every hostname first (DNS-over-HTTPS) and checking the IP. It would send every business domain you scrape to an outside DNS provider, which breaks the "no server, nothing leaves your browser" promise.
+- *Known limit:* an attacker's own domain whose DNS answer is a private IP (DNS rebinding) is still not caught.
+
+**Tested by**
+
+- New `publicUrl` cases in `test/clean.test.js`, plus look-alikes that must stay allowed, such as `dental10.com` and `top10-dentists.ph`.
+- `test/security.js` now also checks that:
+  - all browser-level rules compile;
+  - `evil.nip.io`, `10-0-0-1.attacker.example` and `router.` are blocked;
+  - an ordinary name in the same setup still connects, which proves the blocks come from the guard.
+
+
 ### v1.0.1 — 2026-12-03
 
 Both issues came from the website-visiting code (`background.js`) inherited from the original Maps Lead Scraper. An automated security review of the first LocalLead Pro commit found them.

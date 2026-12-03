@@ -44,8 +44,10 @@ const PRIVATE_URLS = [
   String.raw`^https?://172\.(1[6-9]|2[0-9]|3[01])${IP}`,
   String.raw`^https?://100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])${IP}`,
   String.raw`^https?://\[`, // IPv6 literal
-  String.raw`^https?://[^/]*(localhost|\.local|\.internal|\.intranet|\.lan|\.home|\.corp|\.arpa)\.?(:[0-9]+)?(/|$)`,
-  String.raw`^https?://[^/.]+(/|$)`, // single-label name such as http://router/
+  String.raw`^https?://[^/]*(localhost|\.local|\.internal|\.intranet|\.lan|\.home|\.corp|\.box|\.arpa)\.?(:[0-9]+)?(/|$)`,
+  String.raw`^https?://[^/.]+\.?(:[0-9]+)?(/|$)`, // single-label name such as http://router/ or http://router./
+  String.raw`^https?://([^/]*\.)?(nip\.io|sslip\.io|xip\.io|localtest\.me|lvh\.me|vcap\.me|traefik\.me|localhost\.direct)\.?(:[0-9]+)?(/|$)`, // wildcard DNS to any IP
+  String.raw`^https?://([^/]*[.-])?((10|127)([.-][0-9]+){3}|(192[.-]168|169[.-]254|172[.-](1[6-9]|2[0-9]|3[01]))([.-][0-9]+){2})[.-][^/]*[a-z]`, // private IP inside a name: 10-0-0-1.example.com
 ];
 chrome.declarativeNetRequest.updateSessionRules({
   removeRuleIds: PRIVATE_URLS.map((_, i) => i + 1),

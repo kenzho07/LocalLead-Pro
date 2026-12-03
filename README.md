@@ -270,11 +270,14 @@ Fixed in **v1.0.1**. Both issues were in the website-visiting code inherited fro
 | **Requests into your own network (SSRF)** | A business website URL comes from its Google Maps listing, which anyone can edit. A listing pointing at `http://192.168.1.1` (a router) or `http://localhost` made the extension send a request to a device on your network. | Website URLs are checked before every request and again after redirects: only `http`/`https` on the normal port to a public name or IP. A second guard (Chrome `declarativeNetRequest` rules, so the new *declarativeNetRequestWithHostAccess* permission) blocks the extension's own requests to private addresses, including redirect hops the code can't see. |
 | **Huge pages could exhaust memory** | Pages were downloaded completely and only then cut to 2 MB, so a site serving hundreds of MB could freeze or crash the extension. | Pages are read in pieces and reading stops at 2 MB. In testing, a 40 MB page stopped after about 3 MB. |
 
-Known limit: a public name that resolves to a private IP (DNS rebinding) isn't caught, because extensions can't see DNS answers.
+**v1.0.2** closed three ways around that guard: names with a trailing dot (`http://router./`), router names like `fritz.box`, and names that point anywhere you like — wildcard-DNS services (`nip.io`, `sslip.io`, `localtest.me`…) and names with a private IP inside (`10-0-0-1.example.com`).
+
+Known limit: an unknown public name whose DNS answer is a private IP (DNS rebinding) still isn't caught. Extensions can't see DNS answers, and looking them up first would mean sending every business domain to an outside DNS service.
 Checked by `node test/security.js` and the `publicUrl` cases in `test/clean.test.js`. Found another problem? See [SECURITY.md](SECURITY.md).
 
 ## Changelog
 
+- **v1.0.2** — Tighter private-network guard: trailing-dot names, `.box`, wildcard-DNS services and names with a private IP inside ([details](#security)).
 - **v1.0.1** — Security fixes: private-network guard and 2 MB streaming read cap ([details](#security)).
 - **v1.0** — LocalLead Pro: new name, icon and design; Lead Score; outreach templates; notes & follow-ups.
 

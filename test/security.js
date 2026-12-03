@@ -24,7 +24,7 @@ let PORT;
 server.listen(0, '127.0.0.1', async () => {
   PORT = server.address().port;
   const chrome = spawn(process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--remote-debugging-pipe', '--enable-unsafe-extension-debugging',
-    `--user-data-dir=${fs.mkdtempSync(path.join(os.tmpdir(), 'llp-sec-'))}`, '--no-first-run', `--host-resolver-rules=MAP shop.test 127.0.0.1:${PORT}`, 'about:blank'],
+    `--user-data-dir=${fs.mkdtempSync(path.join(os.tmpdir(), 'llp-sec-'))}`, '--no-first-run', `--host-resolver-rules=MAP shop.test 127.0.0.1:${PORT}, MAP *.nip.io 127.0.0.1, MAP *.attacker.example 127.0.0.1, MAP router 127.0.0.1`, 'about:blank'],
     { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
   const out = chrome.stdio[3], inp = chrome.stdio[4];
   let id = 0, buf = ''; const pend = {};
@@ -39,7 +39,9 @@ server.listen(0, '127.0.0.1', async () => {
     for (let t = 0; t < 20 && !sw; t++) { await sleep(300); sw = (await send('Target.getTargets')).result.targetInfos.find((x) => x.type === 'service_worker' && x.url.includes(extId)); }
     const s = (await send('Target.attachToTarget', { targetId: sw.targetId, flatten: true })).result.sessionId;
     await sleep(500);
-    console.log('session rules:', (await ev(s, `chrome.declarativeNetRequest.getSessionRules().then((r) => r.length)`)));
+    const rules = await ev(s, `chrome.declarativeNetRequest.getSessionRules().then((r) => r.length)`);
+    console.log('session rules installed:', rules, 'of', await ev(s, 'PRIVATE_URLS.length'));
+    assert.equal(rules, await ev(s, 'PRIVATE_URLS.length'), 'every guard rule must compile');
 
     const r1 = await ev(s, `get('http://127.0.0.1:${PORT}/router')`);
     console.log('1. listing points at 127.0.0.1 ->', r1.status, '| server hit:', hits.includes('/router'));
@@ -48,6 +50,17 @@ server.listen(0, '127.0.0.1', async () => {
     const r2 = await ev(s, `fetch('http://127.0.0.1:${PORT}/direct').then(() => 'reached', (e) => 'blocked: ' + e.message)`);
     console.log('2. raw fetch to 127.0.0.1 (DNR guard) ->', r2, '| server hit:', hits.includes('/direct'));
     assert.ok(r2.startsWith('blocked')); assert.ok(!hits.includes('/direct'));
+
+    // Redirect hops are only seen by the session rules, so check names that hide a private IP reach nothing.
+    for (const [u, tag] of [[`http://evil.nip.io:${PORT}/w1`, '/w1'], [`http://10-0-0-1.attacker.example:${PORT}/w2`, '/w2'], [`http://router.:${PORT}/w3`, '/w3']]) {
+      const r = await ev(s, `fetch('${u}').then(() => 'reached', () => 'blocked')`);
+      console.log('2b. raw fetch', u.replace(/:d+/, ''), '->', r, '| server hit:', hits.includes(tag));
+      assert.equal(r, 'blocked'); assert.ok(!hits.includes(tag));
+    }
+
+    const ctl = await ev(s, `fetch('http://ok.attacker.example:${PORT}/ctl').then(() => 'reached', () => 'blocked')`);
+    console.log('2c. control: ordinary name in the same setup ->', ctl);
+    assert.equal(ctl, 'reached', 'the blocks above must come from the guard, not from the test setup');
 
     const r3 = await ev(s, `get('http://shop.test/redir')`);
     console.log('3. public site redirects into 127.0.0.1 ->', r3.status, '| /redir hit:', hits.includes('/redir'), '| /inside hit:', hits.includes('/inside'));

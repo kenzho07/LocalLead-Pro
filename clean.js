@@ -74,12 +74,16 @@ var MLS = MLS || (() => {
 
   // Website URLs come from Maps listings, which anyone can edit: never let one point the extension at
   // the user's own network (router, NAS, localhost). Allows only http(s) on the default port to a public name or IP.
-  // shortcut: checks the URL text only; a public name that resolves to a private IP (DNS rebinding) is not caught.
-  const PRIVATE_HOST = /^(localhost|.*\.(localhost|local|internal|intranet|lan|home|corp|home\.arpa)|0\..*|10\..*|127\..*|169\.254\..*|192\.168\..*|172\.(1[6-9]|2\d|3[01])\..*|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\..*|(22[4-9]|2[3-5]\d)\..*|\[.*\]|[^.]+)$/i;
+  // shortcut: checks the URL text only; an unknown public name whose DNS points at a private IP (DNS rebinding) is
+  // not caught, since extensions can't see DNS answers. Resolving first would mean sending every domain to a DoH provider.
+  const WILDCARD_DNS = /(^|\.)(nip\.io|sslip\.io|xip\.io|localtest\.me|lvh\.me|vcap\.me|traefik\.me|localhost\.direct)$/i; // any-IP-you-name services
+  const EMBEDDED_IP = /(^|[.-])((10|127)([.-]\d+){3}|(192[.-]168|169[.-]254|172[.-](1[6-9]|2\d|3[01]))([.-]\d+){2})([.-]|$)/; // 10-0-0-1.example.com
+  const PRIVATE_HOST = /^(localhost|.*\.(localhost|local|internal|intranet|lan|home|corp|box|home\.arpa)|0\..*|10\..*|127\..*|169\.254\..*|192\.168\..*|172\.(1[6-9]|2\d|3[01])\..*|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\..*|(22[4-9]|2[3-5]\d)\..*|\[.*\]|[^.]+)$/i;
   const publicUrl = (s) => {
     try {
       const u = new URL(s); // also turns 2130706433 / 0x7f.1 / 017700000001 into 127.0.0.1
-      return /^https?:$/.test(u.protocol) && !u.port && !u.username && !u.password && !PRIVATE_HOST.test(u.hostname.replace(/\.$/, ''));
+      const host = u.hostname.replace(/\.$/, '');
+      return /^https?:$/.test(u.protocol) && !u.port && !u.username && !u.password && ![PRIVATE_HOST, WILDCARD_DNS, EMBEDDED_IP].some((re) => re.test(host));
     } catch { return false; }
   };
 

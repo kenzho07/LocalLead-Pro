@@ -141,9 +141,13 @@ for (const u of ['https://example.com', 'http://www.site.co.uk/contact', 'https:
 for (const u of ['http://localhost/', 'http://LOCALHOST./', 'http://127.0.0.1/', 'http://2130706433/', 'http://0x7f.1/', 'http://10.0.0.5/', 'http://172.16.0.1/',
   'http://172.31.255.1/', 'http://192.168.1.1/admin', 'http://169.254.169.254/', 'http://100.64.0.1/', 'http://0.0.0.0/', 'http://[::1]/', 'http://[fd00::1]/',
   'http://router/', 'http://nas.local/', 'http://printer.home.arpa/', 'http://app.localhost/', 'https://example.com:8443/', 'http://user@example.com/',
-  'ftp://example.com/', 'file:///C:/x', 'javascript:alert(1)', '', 'not a url'])
+  'ftp://example.com/', 'file:///C:/x', 'javascript:alert(1)', '', 'not a url',
+  'http://router./', 'http://fritz.box/', 'http://10.0.0.1.nip.io/', 'http://app.192-168-1-1.sslip.io/', 'http://localtest.me/', 'http://x.lvh.me/',
+  'http://10-0-0-1.attacker.example/', 'http://192.168.0.5.attacker.example/', 'http://wp.172-20-1-2.example.com/'])
   assert.equal(M.publicUrl(u), false, u);
 assert.equal(M.publicUrl('http://172.32.0.1/'), true, 'just outside 172.16/12');
+for (const u of ['https://dental10.com/', 'https://shop-127.example.com/', 'https://www.top10-dentists.ph/', 'https://pinoy.io/', 'https://suite-10-2.example.com/'])
+  assert.equal(M.publicUrl(u), true, `not a private IP: ${u}`);
 
 // Lead score: issues + reachable, closed = 0, capped at 100
 const D = { 'Company Name': 'Sunny Dental', Category: 'Dentist', City: 'Cebu City', 'Website URL': '', Rating: '3.5', 'Review Count': '8', Phone: '+63 32 123 4567', 'Business Status': 'Open' };
