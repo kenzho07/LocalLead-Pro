@@ -9,7 +9,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 ![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-1A7F5A)
 
-[Download ZIP](https://github.com/kenzho07/LocalLead-Pro/archive/refs/heads/main.zip) · [Install guide](#install) · [Paano gamitin (Filipino)](#paano-gamitin-filipino) · [Report a bug](https://github.com/kenzho07/LocalLead-Pro/issues)
+[Download ZIP](https://github.com/kenzho07/LocalLead-Pro/archive/refs/heads/main.zip) · [Install guide](#install) · [Paano gamitin (Filipino)](#paano-gamitin-filipino) · [Report a bug](https://github.com/kenzho07/LocalLead-Pro/issues) · [Facebook](https://www.facebook.com/ciriaq/)
+
+Made by **CiriaQ Technologies** · free to download, use, modify and share
 
 <img src="docs/screenshots/popup.png" width="280" alt="Extension popup after a run"> <img src="docs/screenshots/popup-dark.png" width="280" alt="Extension popup while scraping, dark mode">
 
@@ -288,6 +290,8 @@ and email outreach is regulated (CAN-SPAM, GDPR, CASL and others). You are respo
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE): free to download, use, study, modify, re-engineer and share, as long as the license and copyright notices stay with the code.
 
-Made by LocalLead Pro, based on the open-source [Maps Lead Scraper](https://github.com/renthelautomations/google-maps-lead-scraper) by Renthel Automations (MIT).
+Made by **CiriaQ Technologies** · [GitHub](https://github.com/kenzho07/LocalLead-Pro) · [Facebook](https://www.facebook.com/ciriaq/)
+
+Based on the open-source [Maps Lead Scraper](https://github.com/renthelautomations/google-maps-lead-scraper) by Renthel Automations (MIT).

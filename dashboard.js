@@ -1,4 +1,5 @@
 const $ = (id) => document.getElementById(id);
+$('version').textContent = 'v' + chrome.runtime.getManifest().version;
 const store = chrome.storage.local;
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const fmt = (n) => Number(n || 0).toLocaleString();

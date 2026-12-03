@@ -14,7 +14,8 @@
       --accent: #a5b4fc; --accent-soft: #262a4d; --on-accent: #1e1b4b; --danger: #f28b82; --danger-soft: #3c2422; }
   }
   * { box-sizing: border-box; margin: 0; }
-  body { width: 360px; background: var(--bg); color: var(--text); font: 13px/1.4 system-ui, -apple-system, sans-serif; }
+  html { width: 360px; overflow-x: hidden; } /* width on html so a vertical scrollbar (popup max 600px) narrows content instead of adding a horizontal one */
+  body { background: var(--bg); color: var(--text); font: 13px/1.4 system-ui, -apple-system, sans-serif; }
   svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
   header { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-bottom: 1px solid var(--line); }
@@ -99,7 +100,11 @@
   .check { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11.5px; margin-top: -2px; white-space: nowrap; padding: 0 2px; cursor: pointer; }
   .check input { accent-color: var(--accent); margin: 0; }
 
-  footer { display: flex; justify-content: space-between; align-items: center; padding: 0 16px 12px; color: var(--muted); font-size: 11px; }
+  footer { display: flex; align-items: center; gap: 2px; padding: 0 12px 6px 16px; color: var(--muted); font-size: 11px; }
+  footer > span { flex: 1; min-width: 0; }
+  footer b { color: var(--text); font-weight: 600; }
+  footer .icon-btn { padding: 4px; }
+  footer .icon-btn svg { width: 15px; height: 15px; }
   .link { background: none; border: none; padding: 4px 2px; gap: 0; color: var(--muted); font-size: 12px; font-weight: 450; }
   .link:hover:not(:disabled) { background: none; color: var(--text); text-decoration: underline; }
   .listbar { display: flex; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
@@ -218,7 +223,7 @@
       </fieldset>
     </details>
   </main>
-  <footer><span>LocalLead Pro</span><span id="version"></span></footer>
+  <footer><span>LocalLead Pro <span id="version"></span> · by <b>CiriaQ Technologies</b></span><a class="icon-btn" href="https://github.com/kenzho07/LocalLead-Pro" target="_blank" rel="noopener" title="LocalLead Pro on GitHub" aria-label="LocalLead Pro on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a><a class="icon-btn" href="https://www.facebook.com/ciriaq/" target="_blank" rel="noopener" title="CiriaQ Technologies on Facebook" aria-label="CiriaQ Technologies on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a></footer>
 
   <script src="clean.js"></script>
   <script src="popup.js"></script>
