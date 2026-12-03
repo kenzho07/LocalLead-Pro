@@ -218,7 +218,7 @@ a per-search breakdown, website builders and multi-location businesses. **Print 
 | `popup.html` / `popup.js` | Toolbar popup: status, list, start/stop, quick export, options |
 | `dashboard.html` / `dashboard.js` | Full-page dashboard: bulk search, leads table, lead details, report |
 | `content.js` | Injected into the Maps tab: scrolls the list, opens each place, reads its details |
-| `background.js` | Service worker: website enrichment and health checks, bulk-search queue, toolbar badge |
+| `background.js` | Service worker: website enrichment and health checks (with the private-network guard and 2 MB read cap), bulk-search queue, toolbar badge |
 | `clean.js` | Cleaning, parsing, filters, columns, lead score, outreach templates, follow-up dates and CSV/TSV export (shared by every part, unit-tested) |
 
 Leads (with your notes and follow-up dates), settings, outreach templates and export history are kept in `chrome.storage.local`.
@@ -229,6 +229,7 @@ No build step and no dependencies — plain JavaScript. You need [Node.js](https
 
 ```bash
 node test/clean.test.js                          # unit checks for every cleaning rule
+node test/security.js                            # private-network guard + 2 MB read cap, inside the real extension (needs Chrome)
 node test/e2e.js "dentist in austin tx" 8        # live run: scrape, enrich, dashboard, report, bulk search
 node package.js                                  # builds dist/locallead-pro-v<version>.zip
 ```
@@ -258,6 +259,24 @@ Please don't add remote code, analytics or anything that sends scraped data to a
 
 No accounts, no analytics, no server. Leads and settings stay in Chrome's local extension storage until you export or clear them.
 The only outside requests are to the business websites in your results (up to three pages each), made without your cookies.
+They never go to your own network: addresses such as `localhost`, `192.168.x.x` or `router.local` are skipped, even after a redirect (see [Security](#security)).
+
+## Security
+
+Fixed in **v1.0.1**. Both issues were in the website-visiting code inherited from the original Maps Lead Scraper and were found by an automated security review.
+
+| Issue | Risk | Fix |
+|---|---|---|
+| **Requests into your own network (SSRF)** | A business website URL comes from its Google Maps listing, which anyone can edit. A listing pointing at `http://192.168.1.1` (a router) or `http://localhost` made the extension send a request to a device on your network. | Website URLs are checked before every request and again after redirects: only `http`/`https` on the normal port to a public name or IP. A second guard (Chrome `declarativeNetRequest` rules, so the new *declarativeNetRequestWithHostAccess* permission) blocks the extension's own requests to private addresses, including redirect hops the code can't see. |
+| **Huge pages could exhaust memory** | Pages were downloaded completely and only then cut to 2 MB, so a site serving hundreds of MB could freeze or crash the extension. | Pages are read in pieces and reading stops at 2 MB. In testing, a 40 MB page stopped after about 3 MB. |
+
+Known limit: a public name that resolves to a private IP (DNS rebinding) isn't caught, because extensions can't see DNS answers.
+Checked by `node test/security.js` and the `publicUrl` cases in `test/clean.test.js`. Found another problem? See [SECURITY.md](SECURITY.md).
+
+## Changelog
+
+- **v1.0.1** — Security fixes: private-network guard and 2 MB streaming read cap ([details](#security)).
+- **v1.0** — LocalLead Pro: new name, icon and design; Lead Score; outreach templates; notes & follow-ups.
 
 ## Responsible use
 

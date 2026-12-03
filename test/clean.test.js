@@ -135,6 +135,16 @@ assert.equal(M.filtersActive({ website: 'none' }), true);
 assert.equal(M.toCSV(L, ['Company Name', 'Rating']).split('\r\n')[0], '﻿Company Name,Rating');
 assert.ok(!M.DEFAULT_COLUMNS.includes('Latitude') && M.COLUMNS.includes('Latitude'));
 
+// Private-network guard: listing URLs must never point the extension at the user's own network
+for (const u of ['https://example.com', 'http://www.site.co.uk/contact', 'https://8.8.8.8/', 'https://shop.test/'])
+  assert.equal(M.publicUrl(u), true, u);
+for (const u of ['http://localhost/', 'http://LOCALHOST./', 'http://127.0.0.1/', 'http://2130706433/', 'http://0x7f.1/', 'http://10.0.0.5/', 'http://172.16.0.1/',
+  'http://172.31.255.1/', 'http://192.168.1.1/admin', 'http://169.254.169.254/', 'http://100.64.0.1/', 'http://0.0.0.0/', 'http://[::1]/', 'http://[fd00::1]/',
+  'http://router/', 'http://nas.local/', 'http://printer.home.arpa/', 'http://app.localhost/', 'https://example.com:8443/', 'http://user@example.com/',
+  'ftp://example.com/', 'file:///C:/x', 'javascript:alert(1)', '', 'not a url'])
+  assert.equal(M.publicUrl(u), false, u);
+assert.equal(M.publicUrl('http://172.32.0.1/'), true, 'just outside 172.16/12');
+
 // Lead score: issues + reachable, closed = 0, capped at 100
 const D = { 'Company Name': 'Sunny Dental', Category: 'Dentist', City: 'Cebu City', 'Website URL': '', Rating: '3.5', 'Review Count': '8', Phone: '+63 32 123 4567', 'Business Status': 'Open' };
 const E = { 'Company Name': 'Wix Co', 'Website URL': 'https://wix.co', 'Website Status': 'OK', 'Site Builder': 'Wix', 'Facebook Pixel': 'No', 'Google Ads Tag': 'No', 'Google Analytics': 'No', 'Business Email': 'a@wix.co', 'Point of Contact': 'Jane Cruz' };

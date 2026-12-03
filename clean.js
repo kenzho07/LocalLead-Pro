@@ -72,6 +72,17 @@ var MLS = MLS || (() => {
 
   const domain = (s) => { try { return new URL(url(s)).hostname.replace(/^www\./, ''); } catch { return ''; } };
 
+  // Website URLs come from Maps listings, which anyone can edit: never let one point the extension at
+  // the user's own network (router, NAS, localhost). Allows only http(s) on the default port to a public name or IP.
+  // shortcut: checks the URL text only; a public name that resolves to a private IP (DNS rebinding) is not caught.
+  const PRIVATE_HOST = /^(localhost|.*\.(localhost|local|internal|intranet|lan|home|corp|home\.arpa)|0\..*|10\..*|127\..*|169\.254\..*|192\.168\..*|172\.(1[6-9]|2\d|3[01])\..*|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\..*|(22[4-9]|2[3-5]\d)\..*|\[.*\]|[^.]+)$/i;
+  const publicUrl = (s) => {
+    try {
+      const u = new URL(s); // also turns 2130706433 / 0x7f.1 / 017700000001 into 127.0.0.1
+      return /^https?:$/.test(u.protocol) && !u.port && !u.username && !u.password && !PRIVATE_HOST.test(u.hostname.replace(/\.$/, ''));
+    } catch { return false; }
+  };
+
   // ---- Address ---------------------------------------------------------------------------------
   let countries;
   const countryMap = () => {
@@ -335,7 +346,7 @@ var MLS = MLS || (() => {
   const toTSV = (rows, header = true, cols = COLUMNS) => [...(header ? [cols] : []), ...rows.map((r) => cols.map((c) => r[c]))].map((r) => r.map(safe).join('\t')).join('\n');
 
   return {
-    COLUMNS, OPTIONAL, DEFAULT_COLUMNS, DEFAULT_FILTERS, LEAD_STATUSES, SOCIAL_COLS, VIEW_COLUMNS, VIEWS, viewColumns, exportColumns, text, name, titleCase, int, rating, phone, url, domain, address,
+    COLUMNS, OPTIONAL, DEFAULT_COLUMNS, DEFAULT_FILTERS, LEAD_STATUSES, SOCIAL_COLS, VIEW_COLUMNS, VIEWS, viewColumns, exportColumns, text, name, titleCase, int, rating, phone, url, domain, publicUrl, address,
     newList, undoNewList, queueActive, countryFromLocale, status, emails, socials, jsonLd, contactPerson, health, withChains, filtersActive, applyFilters, toCSV, toTSV,
     HOT, REACHABLE, issues, reachable, score, PLACEHOLDERS, DEFAULT_TEMPLATES, fillTemplate, today, addDays, isDue,
   };

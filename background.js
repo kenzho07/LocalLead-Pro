@@ -9,15 +9,49 @@ const store = chrome.storage.local;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---- Website enrichment ------------------------------------------------------------------------
+const MAX_HTML = 2_000_000;
+// Stops reading at MAX_HTML characters instead of loading the whole response into memory first.
+const readCapped = async (res) => {
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let html = '';
+  while (html.length < MAX_HTML) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    html += dec.decode(value, { stream: true });
+  }
+  reader.cancel().catch(() => {});
+  return html.slice(0, MAX_HTML);
+};
 const get = async (url) => {
+  if (!MLS.publicUrl(url)) return { html: '', url, status: 0 };
   try {
     const res = await fetch(url, { credentials: 'omit', redirect: 'follow', signal: AbortSignal.timeout(10000) });
+    if (!MLS.publicUrl(res.url)) { res.body?.cancel().catch(() => {}); return { html: '', url, status: 0 }; } // redirected inside the network
     const isHtml = /text\/html|application\/xhtml/i.test(res.headers.get('content-type') || 'text/html');
-    return { html: res.ok && isHtml ? (await res.text()).slice(0, 2_000_000) : '', url: res.url, status: res.status };
+    if (!res.ok || !isHtml) { res.body?.cancel().catch(() => {}); return { html: '', url: res.url, status: res.status }; }
+    return { html: await readCapped(res), url: res.url, status: res.status };
   } catch {
     return { html: '', url, status: 0 };
   }
 };
+
+// Second guard, for redirect hops fetch() doesn't let us inspect: block this extension's own requests to
+// private addresses. Same ranges as MLS.publicUrl, split into small RE2 regexes (each must compile under 2 KB).
+const IP = String.raw`\.[0-9]+\.[0-9]+(:[0-9]+)?(/|$)`;
+const PRIVATE_URLS = [
+  String.raw`^https?://(0|10|127)\.[0-9]+${IP}`,
+  String.raw`^https?://(169\.254|192\.168)${IP}`,
+  String.raw`^https?://172\.(1[6-9]|2[0-9]|3[01])${IP}`,
+  String.raw`^https?://100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])${IP}`,
+  String.raw`^https?://\[`, // IPv6 literal
+  String.raw`^https?://[^/]*(localhost|\.local|\.internal|\.intranet|\.lan|\.home|\.corp|\.arpa)\.?(:[0-9]+)?(/|$)`,
+  String.raw`^https?://[^/.]+(/|$)`, // single-label name such as http://router/
+];
+chrome.declarativeNetRequest.updateSessionRules({
+  removeRuleIds: PRIVATE_URLS.map((_, i) => i + 1),
+  addRules: PRIVATE_URLS.map((regexFilter, i) => ({ id: i + 1, priority: 1, action: { type: 'block' },
+    condition: { regexFilter, initiatorDomains: [chrome.runtime.id], resourceTypes: ['xmlhttprequest', 'other'] } })),
+}).catch((e) => console.warn('private-network guard not installed:', e.message));
 
 const sameSiteLink = (html, base, pattern) => [...html.matchAll(/href=["']([^"'#]+)["']/gi)]
   .map(([, h]) => { try { return new URL(h, base); } catch { return null; } })
