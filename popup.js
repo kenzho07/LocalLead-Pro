@@ -66,7 +66,7 @@ const render = ({ leads: l = [], run = {}, seen = [], settings: st = {}, queue: 
     : onMaps && allExported ? ['Ready', `All ${leads.length} leads are exported. Start a new list, or keep adding to this one.`]
     : onMaps && leads.length ? ['Ready', `Results are added to your list of ${leads.length} — duplicates are skipped.`]
     : onMaps ? ['Ready', 'Press Start to scroll this search and collect every result.']
-    : ['Open a Google Maps search', 'Search for a business type and place, e.g. "dentist in austin tx".'];
+    : ['Open a Google Maps search', 'Search for a business type and place, e.g. "School in Muntinlupa".'];
   if (state !== lastState) { box.classList.remove('changed'); void box.offsetWidth; box.classList.add('changed'); lastState = state; }
   $('state').textContent = state;
   $('detail').textContent = detail || '';

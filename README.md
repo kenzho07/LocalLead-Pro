@@ -230,7 +230,7 @@ No build step and no dependencies — plain JavaScript. You need [Node.js](https
 ```bash
 node test/clean.test.js                          # unit checks for every cleaning rule
 node test/security.js                            # private-network guard + 2 MB read cap, inside the real extension (needs Chrome)
-node test/e2e.js "dentist in austin tx" 8        # live run: scrape, enrich, dashboard, report, bulk search
+node test/e2e.js "School in Muntinlupa" 8        # live run: scrape, enrich, dashboard, report, bulk search
 node package.js                                  # builds dist/locallead-pro-v<version>.zip
 ```
 

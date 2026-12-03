@@ -1,12 +1,12 @@
 // Live end-to-end check: loads the extension in a throwaway headless Chrome, runs it on a real
 // Google Maps search and checks the leads it saves. Needs Google Chrome and internet access.
-// Usage: node test/e2e.js ["dentist in austin tx"] [maxLeads]
+// Usage: node test/e2e.js ["School in Muntinlupa"] [maxLeads]
 const { spawn } = require('child_process');
 const path = require('path'), os = require('os'), fs = require('fs');
 const assert = require('assert/strict');
 
 const EXT = path.join(__dirname, '..');
-const QUERY = process.argv[2] || 'dentist in austin tx';
+const QUERY = process.argv[2] || 'School in Muntinlupa';
 const MAX = Number(process.argv[3] || 8);
 const PROFILE = fs.mkdtempSync(path.join(os.tmpdir(), 'mls-e2e-'));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

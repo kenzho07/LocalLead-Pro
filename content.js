@@ -36,7 +36,7 @@ void (async () => {
   let query = '';
   let feed;
   for (let t = 0; t < 30 && !(feed = document.querySelector('div[role="feed"]')); t++) await sleep(500); // page may still be loading
-  if (!feed) return finish('error', 'No results list found. Search for something on Google Maps first (e.g. "dentist in austin tx").');
+  if (!feed) return finish('error', 'No results list found. Search for something on Google Maps first (e.g. "School in Muntinlupa").');
 
   const pathQuery = location.pathname.match(/\/maps\/search\/([^/@]+)/)?.[1];
   query = MLS.text(decodeURIComponent((pathQuery || '').replace(/\+/g, ' ')) || document.querySelector('input[name="q"], #searchboxinput')?.value);
