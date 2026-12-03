@@ -70,7 +70,7 @@ Then do steps 3–6 with the cloned folder.
 
 **One search**
 
-1. Go to [google.com/maps](https://www.google.com/maps) and search for a business type and place, e.g. `dentist in austin tx`.
+1. Go to [google.com/maps](https://www.google.com/maps) and search for a business type and place, e.g. `School in Muntinlupa`.
 2. Click the extension icon and press **Start scraping**. Keep the Maps tab open — you can close the popup.
 3. When it says **Done**, press **Download CSV** or **Copy for Sheets**, then paste into cell `A1` of a Google Sheet.
 
@@ -187,7 +187,7 @@ a per-search breakdown, website builders and multi-location businesses. **Print 
 |---|---|---|
 | Record ID | Generated | `GM-000123`, keeps counting across searches in a list; restarts at `GM-000001` with each **New list** |
 | Scraped At | Generated | `2026-11-28` |
-| Search Query | Maps | e.g. `dentist in austin tx` |
+| Search Query | Maps | e.g. `School in Muntinlupa` |
 | Category | Maps | Primary category, title case |
 | Company Name | Maps | Trimmed; emoji and `\| tagline` removed |
 | Lead Score | Derived | 0–100, see [Lead Score](#lead-score) |
