@@ -165,7 +165,7 @@ a per-search breakdown, website builders and multi-location businesses. **Print 
 
 **Pagkuha ng leads**
 
-1. Buksan ang [Google Maps](https://www.google.com/maps) at mag-search, halimbawa `dentist in cebu city`.
+1. Buksan ang [Google Maps](https://www.google.com/maps) at mag-search, halimbawa `School in Muntinlupa`.
 2. I-click ang LocalLead Pro icon → **Start scraping**. Huwag isara ang Maps tab habang tumatakbo (puwedeng isara ang popup).
 3. Kapag **Done** na, i-click ang **Download CSV** o **Copy for Sheets**.
 4. Para sa maraming search nang sabay: **Dashboard** → **Bulk search**, ilista ang mga uri ng negosyo at mga lugar (isa bawat linya), tapos **Run**.
